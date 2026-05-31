@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AUDI — Professional Audio Splitter</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎧</text></svg>">
+  
+  <!-- Cross-Origin Isolation for FFmpeg WASM -->
+  <meta http-equiv="Cross-Origin-Opener-Policy" content="same-origin">
+  <meta http-equiv="Cross-Origin-Embedder-Policy" content="require-corp">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/index.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/waveform.css">
+  
+  <!-- Dependencies -->
+  <script src="vendor/ffmpeg.js"></script>
+  <script src="vendor/util.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body class="flex flex-col h-screen overflow-hidden">
+
+  <!-- Header -->
+  <header class="panel-header flex justify-between items-center" style="height: 60px; background: var(--bg-surface); padding: 0 20px;">
+    <div class="flex items-center gap-md">
+      <h2 style="margin: 0; display: flex; align-items: center;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+        AUDI
+        <span class="badge" style="margin-left: 8px;">BETA</span>
+      </h2>
+      <div class="flex gap-sm" style="margin-left: 32px;">
+        <button id="tabSplitter" class="btn btn-ghost" style="color: var(--color-primary);">✂️ Audio Splitter</button>
+        <button id="tabDownloader" class="btn btn-ghost text-tertiary">⬇️ Bulk Downloader</button>
+      </div>
+    </div>
+    <div class="flex items-center gap-sm">
+      <button id="btnTheme" class="btn-icon" title="Toggle Theme"></button>
+      <button id="btnSettings" class="btn-icon" title="Settings">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- SPLITTER VIEW -->
+  <main id="viewSplitter" class="flex-1 flex flex-col h-[calc(100vh-60px)]">
+    <!-- Initial Dropzone -->
+    <div id="dropzone" class="dropzone flex-1 m-xl">
+      <svg class="dropzone-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+      <div>
+        <h3>Drop your audio file here</h3>
+        <p>Works locally. Supports MP3, WAV, FLAC, M4A.</p>
+      </div>
+      <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">Browse Files</button>
+      <input type="file" id="fileInput" class="hidden" accept="audio/*">
+      
+      <div class="divider mt-md mb-md" style="width: 200px;"></div>
+      
+      <div class="flex items-center gap-sm">
+        <input type="text" id="youtubeUrl" class="input" placeholder="Paste YouTube URL..." style="width: 250px;">
+        <button id="btnYoutube" class="btn btn-secondary">Import from YouTube</button>
+      </div>
+    </div>
+
+    <!-- Main Workspace (Hidden initally) -->
+    <div id="mainWorkspace" class="flex flex-col flex-1 hidden">
+    
+    <!-- Top Info Bar -->
+    <div class="file-info-bar mx-lg mt-md">
+      <div class="file-info-item">
+        <span class="label">FILE:</span>
+        <span class="value" id="fileInfoStr">Loading...</span>
+      </div>
+    </div>
+
+    <!-- Minimal Top Padding -->
+    <div class="mt-md"></div>
+
+    <!-- Segments Table & Actions -->
+    <div class="flex flex-1 gap-lg m-lg min-h-0">
+      
+      <!-- Left: Table -->
+      <div class="panel flex-1 flex flex-col min-h-0">
+        <div class="panel-header">
+          <h2 class="text-xl">Segments</h2>
+          <div class="flex gap-sm">
+            <button id="btnAutoDetect" class="btn btn-secondary">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              Auto-Detect Tracks
+            </button>
+            <button id="btnPaste" class="btn btn-secondary">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+              Paste Timestamps
+            </button>
+            <button id="btnAddSegment" class="btn btn-primary">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              Add Row
+            </button>
+          </div>
+        </div>
+        
+        <div class="segment-table-container">
+          <table class="segment-table">
+            <thead>
+              <tr>
+                <th width="40">#</th>
+                <th width="25%">Label</th>
+                <th width="150">Start</th>
+                <th width="150">End</th>
+                <th width="80">Duration</th>
+                <th width="80"></th>
+              </tr>
+            </thead>
+            <tbody id="segmentsBody">
+              <!-- JS rendered rows -->
+            </tbody>
+          </table>
+          
+          <div id="segmentsEmpty" class="segments-empty hidden">
+            <svg class="segments-empty-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            <h3>No Segments Yet</h3>
+            <p>Add a row manually, drag on the waveform, or paste timestamps from a spreadsheet.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Split Output Controls -->
+      <div class="panel" style="width: 320px;">
+        <div class="panel-header">
+          <h2>Output Settings</h2>
+        </div>
+        <div class="panel-body flex flex-col gap-xl">
+          <div class="input-group">
+            <label>Format</label>
+            <select id="selFormat" class="select">
+              <option value="source">Same as Source (Fastest)</option>
+              <option value="mp3">MP3 (320kbps)</option>
+              <option value="wav">WAV (Lossless)</option>
+              <option value="flac">FLAC</option>
+            </select>
+          </div>
+          
+          <div class="input-group">
+            <label>Fade In / Out</label>
+            <select id="selFade" class="select">
+              <option value="0">None</option>
+              <option value="0.2">0.2s (Prevent clicks)</option>
+              <option value="1">1s</option>
+              <option value="3">3s</option>
+            </select>
+          </div>
+          
+          <div class="mt-auto">
+            <button id="btnSplit" class="btn btn-split w-full" disabled>
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><line x1="20" y1="4" x2="8.12" y2="15.88"></line><line x1="14.47" y1="14.48" x2="20" y2="20"></line><line x1="8.12" y1="8.12" x2="12" y2="12"></line></svg>
+              SPLIT & DOWNLOAD
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- BULK DOWNLOADER VIEW -->
+  <main id="viewDownloader" class="container mt-xl hidden h-[calc(100vh-140px)]">
+    <div class="panel h-full flex flex-col p-lg">
+      <div class="flex gap-xl mb-xl">
+        <div class="flex-1">
+          <div class="flex justify-between items-center mb-sm">
+            <div>
+              <h2 class="text-lg font-semibold">YouTube Bulk Downloader</h2>
+              <p class="text-secondary text-sm">Enter YouTube links to download directly to your computer's `downloads` folder.</p>
+            </div>
+            <button id="btnBulkAddRow" class="btn btn-secondary text-sm">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              Add Link
+            </button>
+          </div>
+          
+          <div class="table-container" style="height: 150px; overflow-y: auto;">
+            <table class="table w-full">
+              <tbody id="bulkUrlsBody">
+                <!-- URL rows will go here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="w-1/3 flex flex-col gap-md">
+          <div class="input-group">
+            <label>Format</label>
+            <select id="bulkFormat" class="select w-full">
+              <option value="audio">Audio (MP3 - Max Quality)</option>
+              <option value="video">Video (MP4 - Max Quality)</option>
+            </select>
+            <p class="text-xs text-tertiary mt-xs">Note: 1080p+ video requires native FFmpeg to be installed on your PC.</p>
+          </div>
+          <button id="btnBulkDownload" class="btn btn-primary w-full mt-auto" style="height: 48px;">🚀 Start Batch Download</button>
+        </div>
+      </div>
+      
+      <div class="flex-1 flex flex-col overflow-hidden">
+        <h3 class="text-md font-semibold mb-md">Download Queue</h3>
+        <div class="table-container flex-1 overflow-auto">
+          <table class="table w-full">
+            <thead>
+              <tr>
+                <th style="width: 40px">#</th>
+                <th>VIDEO</th>
+                <th style="width: 30%">PROGRESS</th>
+                <th style="width: 100px">STATUS</th>
+              </tr>
+            </thead>
+            <tbody id="bulkTableBody">
+              <!-- Progress rows injected here -->
+            </tbody>
+          </table>
+          <div id="bulkEmpty" class="flex flex-col items-center justify-center text-tertiary py-xxl h-full">
+            <p>Queue is empty</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Overlays & Modals -->
+  
+  <div id="dragOverlay" class="drag-overlay">
+    <div class="drag-overlay-content">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+      <h2>Drop File to Load</h2>
+    </div>
+  </div>
+
+  <div id="modalPaste" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Paste Timestamps</h2>
+        <button class="btn-icon modal-close"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-sm text-secondary mb-md">Paste from Excel, CSV, or YouTube descriptions. Supported formats: <code>HH:MM:SS - Label</code>, <code>MM:SS Label</code> or <code>Start \t End \t Label</code></p>
+        <textarea id="pasteText" class="textarea w-full" placeholder="00:00:00 - Intro&#10;00:00:06 - Ek Ladki Bheegi Bhagi Si&#10;00:04:04 - Mere Mehboob Qayamat Hogi&#10;00:07:51 - Mere Samnewali Khidki Mein&#10;00:10:44 - Mere Sapnon Ki Rani&#10;00:15:45 - Roop Tera Mastana&#10;00:19:33 - Yeh Sham Mastani&#10;00:24:09 - Phoolon Ke Rang Se&#10;00:29:14 - Sama Hai Suhana Suhana&#10;00:32:41 - Raat Kali Ek Khwab Men Aai&#10;00:37:38 - O Mere Dil Ke Chain&#10;00:42:27 - Meri Bheegi Bheegi Si&#10;00:46:23 - Musafir Hoon Yaron&#10;00:49:30 - Yeh Jeevan Hai&#10;00:53:25 - Haal Kya Hai Dilon Ka&#10;00:59:17 - Bachna Ae Hasinon Lo Main Aa Gaya&#10;01:05:41 - Dream Girl&#10;01:11:40 - O Saathi Re&#10;01:16:13 - Khaike Paan Banaras Wala&#10;01:20:14 - Aanewala Pal Janewala Hai&#10;01:24:59 - Apni To Jaise Taise" style="height: 200px; width: 100%;"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost modal-close">Cancel</button>
+        <button id="btnConfirmPaste" class="btn btn-primary">Import</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalSettings" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Settings</h2>
+        <button class="btn-icon modal-close"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+      <div class="modal-body flex flex-col gap-xl">
+        <div class="input-group">
+          <label>File Naming Template</label>
+          <input type="text" id="namingTemplate" class="input" style="width: 100%" value="{index}_{label}">
+          <p class="text-xs text-tertiary mt-xs">Variables: {index}, {label}, {name}</p>
+        </div>
+        
+        <div class="divider mt-sm mb-sm"></div>
+        
+        <h3 class="text-md">Auto-Detect Tracks Config</h3>
+        
+        <div class="input-group">
+          <label>Silence Threshold (dB)</label>
+          <input type="number" id="silenceNoise" class="input" style="width: 100%" value="-40" max="0" min="-100">
+          <p class="text-xs text-tertiary mt-xs">Lower is stricter (e.g. -60dB for absolute silence). For mashups, try -20dB to -30dB.</p>
+        </div>
+        
+        <div class="input-group">
+          <label>Minimum Duration (seconds)</label>
+          <input type="number" id="silenceDuration" class="input" style="width: 100%" value="2" step="0.1" min="0.1">
+          <p class="text-xs text-tertiary mt-xs">Standard is 2s. For nonstop mashups, try 0.5s or 1s.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="processingOverlay" class="processing-overlay hidden">
+    <div class="processing-card">
+      <div class="processing-spinner"></div>
+      <div>
+        <div class="processing-title">Processing</div>
+        <div id="processingStatus" class="processing-status mt-sm">Initializing...</div>
+      </div>
+      <div class="processing-progress mt-md">
+        <div class="progress-bar" style="width: 100%; height: 8px; background: var(--bg-tertiary); border-radius: 4px; overflow: hidden;">
+          <div id="processingFill" class="progress-bar-fill" style="width: 0%; height: 100%; background: var(--accent); transition: width 0.3s ease;"></div>
+        </div>
+      </div>
+      <p class="text-xs text-tertiary mt-md">Please wait and do not close this tab.</p>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- App Scripts -->
+  <script src="js/utils.js"></script>
+  <script src="js/timestamps.js"></script>
+  <script src="js/audio-engine.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>

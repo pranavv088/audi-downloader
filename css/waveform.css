@@ -1,0 +1,320 @@
+/* ============================================================
+   AUDI — Waveform & Transport Styles
+   WaveSurfer container, regions, zoom, transport controls
+   ============================================================ */
+
+/* ═══════════════════════════════════════
+   WAVEFORM ZONE
+   ═══════════════════════════════════════ */
+
+.waveform-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: var(--waveform-bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  position: relative;
+}
+
+/* Main waveform container */
+.waveform-container {
+  position: relative;
+  width: 100%;
+  min-height: 140px;
+  cursor: crosshair;
+}
+
+.waveform-container:hover {
+  cursor: crosshair;
+}
+
+/* WaveSurfer overrides */
+.waveform-container wave,
+.waveform-container .wavesurfer-wrap {
+  border-radius: 0;
+}
+
+/* Time cursor tooltip */
+.waveform-cursor-time {
+  position: absolute;
+  top: 4px;
+  padding: 2px 8px;
+  background: var(--bg-surface-overlay);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-primary);
+  pointer-events: none;
+  z-index: var(--z-base);
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+  white-space: nowrap;
+}
+
+.waveform-container:hover .waveform-cursor-time {
+  opacity: 1;
+}
+
+/* ═══════════════════════════════════════
+   MINIMAP
+   ═══════════════════════════════════════ */
+
+.minimap-container {
+  width: 100%;
+  height: 30px;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  position: relative;
+  cursor: pointer;
+}
+
+/* ═══════════════════════════════════════
+   ZOOM CONTROLS
+   ═══════════════════════════════════════ */
+
+.zoom-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-lg);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.zoom-controls .zoom-label {
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  min-width: 40px;
+}
+
+.zoom-slider {
+  flex: 1;
+  max-width: 200px;
+}
+
+.zoom-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  min-width: 36px;
+  text-align: right;
+}
+
+/* ═══════════════════════════════════════
+   TRANSPORT CONTROLS
+   ═══════════════════════════════════════ */
+
+.transport-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Playback buttons */
+.transport-buttons {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.transport-btn {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-out);
+}
+
+.transport-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+  border-color: var(--border-subtle);
+}
+
+.transport-btn.active {
+  color: var(--color-primary);
+  background: rgba(139, 92, 246, 0.1);
+  border-color: rgba(139, 92, 246, 0.2);
+}
+
+.transport-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Play button (larger, prominent) */
+.transport-btn-play {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: white;
+  border: none;
+  box-shadow: var(--shadow-sm), 0 0 0 0 var(--color-primary-glow);
+}
+
+.transport-btn-play:hover {
+  background: var(--color-primary-light);
+  color: white;
+  box-shadow: var(--shadow-md), var(--shadow-glow-primary);
+  transform: scale(1.05);
+}
+
+.transport-btn-play:active {
+  transform: scale(0.95);
+}
+
+.transport-btn-play svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Time display */
+.transport-time {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  font-family: var(--font-mono);
+  min-width: 180px;
+}
+
+.transport-time-current {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+  letter-spacing: 0.02em;
+}
+
+.transport-time-separator {
+  color: var(--text-tertiary);
+  font-size: var(--text-sm);
+}
+
+.transport-time-total {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+/* Volume control */
+.volume-control {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.volume-control svg {
+  width: 18px;
+  height: 18px;
+  color: var(--text-secondary);
+}
+
+.volume-slider {
+  width: 80px;
+}
+
+/* ═══════════════════════════════════════
+   REGION STYLES
+   ═══════════════════════════════════════ */
+
+/* Region color palette — rotates through these */
+.region-color-0 { --region-color: rgba(139, 92, 246, 0.20); --region-border: #8B5CF6; }
+.region-color-1 { --region-color: rgba(6, 182, 212, 0.20); --region-border: #06B6D4; }
+.region-color-2 { --region-color: rgba(16, 185, 129, 0.20); --region-border: #10B981; }
+.region-color-3 { --region-color: rgba(245, 158, 11, 0.20); --region-border: #F59E0B; }
+.region-color-4 { --region-color: rgba(236, 72, 153, 0.20); --region-border: #EC4899; }
+.region-color-5 { --region-color: rgba(59, 130, 246, 0.20); --region-border: #3B82F6; }
+.region-color-6 { --region-color: rgba(168, 85, 247, 0.20); --region-border: #A855F7; }
+.region-color-7 { --region-color: rgba(249, 115, 22, 0.20); --region-border: #F97316; }
+
+/* ═══════════════════════════════════════
+   WAVEFORM LOADING STATE
+   ═══════════════════════════════════════ */
+
+.waveform-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  background: var(--waveform-bg);
+  z-index: var(--z-base);
+}
+
+.waveform-loading.hidden {
+  display: none;
+}
+
+.waveform-loading-text {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.waveform-loading-bar {
+  width: 200px;
+}
+
+/* ═══════════════════════════════════════
+   PLAYBACK REGION INDICATOR
+   ═══════════════════════════════════════ */
+
+.now-playing {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-md);
+  background: rgba(139, 92, 246, 0.1);
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  color: var(--color-primary-light);
+  font-weight: var(--weight-medium);
+}
+
+.now-playing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  animation: pulse 1.5s var(--ease-in-out) infinite;
+}
+
+/* ═══════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════ */
+
+@media (max-width: 768px) {
+  .transport-bar {
+    flex-wrap: wrap;
+    gap: var(--space-md);
+  }
+
+  .transport-time {
+    min-width: auto;
+  }
+
+  .volume-control {
+    display: none;
+  }
+
+  .zoom-controls {
+    flex-wrap: wrap;
+  }
+}
